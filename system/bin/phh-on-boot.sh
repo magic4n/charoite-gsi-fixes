@@ -3,15 +3,8 @@
 # ==========================================
 # BootFox: Hardware Fixes for Redmi Note 15 Pro 4G (charoite)
 # ==========================================
-if [ -f /system/bin/android.hardware.lights-service.mediatek ]; then
-    mount --bind /system/bin/android.hardware.lights-service.mediatek /vendor/bin/hw/android.hardware.lights-service.mediatek
-    setprop ctl.restart vendor.light-default
-fi
 
 # Idle screen flicker & PWM fix (lock 60Hz)
-settings put system peak_refresh_rate 60.0
-settings put system min_refresh_rate 60.0
-[ -f /sys/devices/virtual/mi_display/disp_feature/disp-DSI-0/dynamic_fps ] && echo 60 > /sys/devices/virtual/mi_display/disp_feature/disp-DSI-0/dynamic_fps
 [ -f /sys/devices/virtual/mi_display/disp_feature/disp-DSI-0/dc_status ] && echo 1 > /sys/devices/virtual/mi_display/disp_feature/disp-DSI-0/dc_status
 
 # Disable restricted networking mode on devices without working BPF.

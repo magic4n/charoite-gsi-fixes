@@ -13,22 +13,46 @@ ui_print() {
 
 ui_print "**************************************************"
 ui_print "*   Xiaomi Redmi Note 15 Pro 4G (charoite) Fixes *"
-ui_print "*              Standalone GSI Fixes v2.0         *"
+ui_print "*         Magic Mount GSI Fixes v3.0             *"
 ui_print "*          Powered by BootFox & Antigravity      *"
 ui_print "**************************************************"
 
-MODPATH="/data/adb/modules/charoite_fixes"
-rm -rf "$MODPATH"
-mkdir -p "$MODPATH"
+MODID="charoite_fixes"
+ACTIVE_MOD="/data/adb/modules/$MODID"
+UPDATE_MOD="/data/adb/modules_update/$MODID"
+
+if [ -d "$ACTIVE_MOD" ]; then
+    ui_print "- Existing module found; staging atomic update..."
+    MODPATH="$UPDATE_MOD"
+    rm -rf "$MODPATH"
+    mkdir -p "$MODPATH"
+    touch "$ACTIVE_MOD/update"
+else
+    MODPATH="$ACTIVE_MOD"
+    mkdir -p "$MODPATH"
+fi
 
 ui_print "- Extracting module files..."
-unzip -o "$ZIPFILE" -x "META-INF/*" -d "$MODPATH"
+unzip -o "$ZIPFILE" -x "META-INF/*" -d "$MODPATH" >/dev/null
 
-chmod 755 "$MODPATH/service.sh" "$MODPATH/post-fs-data.sh"
-chmod 755 "$MODPATH/system/bin/"*
-chmod 644 "$MODPATH/system/lib64/"*
-chmod 644 "$MODPATH/system/product/overlay/"*
-chmod 644 "$MODPATH/module.prop" "$MODPATH/sepolicy.rule" 2>/dev/null
+ui_print "- Setting permissions and SELinux contexts..."
+chown root:root "$MODPATH/module.prop" "$MODPATH/system.prop" "$MODPATH/sepolicy.rule" "$MODPATH/post-fs-data.sh" "$MODPATH/service.sh"
+chmod 644 "$MODPATH/module.prop" "$MODPATH/system.prop" "$MODPATH/sepolicy.rule"
+chmod 755 "$MODPATH/post-fs-data.sh" "$MODPATH/service.sh"
+
+chown -R root:root "$MODPATH/system"
+find "$MODPATH/system" -type d -exec chmod 755 {} \;
+chown root:shell "$MODPATH/system/bin/phh-on-boot.sh" "$MODPATH/system/vendor/bin/hw/"*
+chmod 755 "$MODPATH/system/bin/phh-on-boot.sh" "$MODPATH/system/vendor/bin/hw/"*
+chmod 644 "$MODPATH/system/vendor/lib64/libmifpext.so" "$MODPATH/system/product/overlay/"*
+
+chcon -R u:object_r:system_file:s0 "$MODPATH/system" 2>/dev/null || true
+chcon u:object_r:mtk_hal_light_exec:s0 "$MODPATH/system/vendor/bin/hw/android.hardware.lights-service.mediatek" 2>/dev/null || true
+chcon u:object_r:hal_fingerprint_default_exec:s0 "$MODPATH/system/vendor/bin/hw/android.hardware.biometrics.fingerprint-service.odm" 2>/dev/null || true
+chcon u:object_r:vendor_file:s0 "$MODPATH/system/vendor/lib64/libmifpext.so" 2>/dev/null || true
+
+# Clean legacy v2 overlay workdir if present
+rm -rf /data/adb/overlay_work
 
 ui_print "- Installation complete! Reboot to apply all fixes."
 exit 0

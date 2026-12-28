@@ -1,6 +1,6 @@
 id=charoite_fixes
 name=Redmi Note 15 Pro 4G (charoite) GSI Fixes
-version=2.0
-versionCode=2
+version=3.0
+versionCode=3
 author=BootFox
-description=Hardware fixes for Xiaomi Redmi Note 15 Pro 4G (charoite) on GSI: Patched Lights HAL (1..4095 direct backlight, no sleep death), 120Hz refresh rate lock without 30Hz flicker, DC Dimming, Camera Cutout & Statusbar RRO overlays.
+description=Pure Magic Mount hardware fixes for Xiaomi Redmi Note 15 Pro 4G (charoite) on GSI: optical UDFPS (goodix_fod) auto-LHBM patch + /dev/mi_display/disp_feature, patched Lights HAL (1..4095 direct backlight), 120Hz lock, DC Dimming, RRO overlays, and standard Android RKP hostname.
